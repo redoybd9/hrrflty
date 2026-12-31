@@ -1,1 +1,912 @@
-# hrrflty
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR360 | Factory Management</title>
+
+<style>
+:root{
+--navy:#102b46;
+--blue:#1769aa;
+--gold:#e5a000;
+--bg:#f2f5f9;
+--green:#16865b;
+--red:#c43d4d;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:#203347;
+}
+button,input,select,textarea{font:inherit}
+button{
+background:var(--blue);
+color:white;
+border:0;
+padding:11px 15px;
+border-radius:7px;
+cursor:pointer;
+font-weight:bold;
+}
+button:hover{opacity:.85}
+.hidden{display:none!important}
+
+.login{
+min-height:100vh;
+display:grid;
+place-items:center;
+padding:20px;
+background:linear-gradient(135deg,#102b46,#1769aa);
+}
+.login-box{
+background:white;
+padding:28px;
+border-radius:15px;
+width:min(400px,100%);
+}
+.login-box h1{text-align:center;color:var(--navy)}
+.field{margin:12px 0}
+label{
+display:block;
+font-size:13px;
+font-weight:bold;
+margin-bottom:6px;
+}
+input,select,textarea{
+width:100%;
+padding:11px;
+border:1px solid #ccd6df;
+border-radius:7px;
+background:white;
+}
+.login-box button{width:100%;background:var(--gold)}
+
+header{
+background:var(--navy);
+color:white;
+padding:17px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+header h2{font-size:18px;margin:0}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+nav{
+width:225px;
+background:white;
+padding:12px;
+}
+nav button{
+display:block;
+width:100%;
+text-align:left;
+margin-bottom:6px;
+background:#edf3f8;
+color:#193a57;
+}
+nav button.active{background:#d8eafa;color:#125d98}
+main{flex:1;padding:20px;min-width:0}
+.page{display:none}
+.page.active{display:block}
+.cards{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:12px;
+margin-bottom:18px;
+}
+.card,.panel{
+background:white;
+padding:17px;
+border-radius:10px;
+margin-bottom:15px;
+box-shadow:0 2px 8px #0001;
+}
+.card small{color:#64748b}
+.card strong{
+display:block;
+font-size:26px;
+color:var(--blue);
+margin-top:8px;
+}
+.form-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+}
+.table-wrap{overflow-x:auto}
+table{
+width:100%;
+border-collapse:collapse;
+min-width:650px;
+font-size:13px;
+}
+th,td{
+padding:11px;
+border-bottom:1px solid #e2e8f0;
+text-align:left;
+}
+th{background:#edf3f8}
+.good{color:green;font-weight:bold}
+.bad{color:red;font-weight:bold}
+.notice{
+background:#fff5d9;
+color:#785a16;
+padding:12px;
+border-radius:7px;
+font-size:13px;
+margin:12px 0;
+}
+.status{
+padding:4px 8px;
+border-radius:15px;
+background:#e5f5eb;
+color:green;
+}
+.danger{background:#bd3545}
+@media(max-width:850px){
+.layout{display:block}
+nav{
+width:100%;
+display:flex;
+overflow-x:auto;
+gap:5px;
+}
+nav button{min-width:125px;white-space:nowrap}
+.cards{grid-template-columns:repeat(2,1fr)}
+.form-grid{grid-template-columns:repeat(2,1fr)}
+main{padding:12px}
+}
+@media(max-width:500px){
+.form-grid{grid-template-columns:1fr}
+.cards{gap:8px}
+.card{padding:12px}
+.card strong{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginPage">
+<div class="login-box">
+<h1>HR360</h1>
+<p style="text-align:center">Factory Management System</p>
+
+<div class="field">
+<label>Username</label>
+<input id="username" placeholder="Username">
+</div>
+
+<div class="field">
+<label>Password</label>
+<input id="password" type="password" placeholder="Password">
+</div>
+
+<button onclick="login()">LOGIN</button>
+<p id="loginError" class="bad"></p>
+
+<div class="notice">
+Demo Login:<br>
+Username: admin<br>
+Password: 1234
+</div>
+</div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="application" class="hidden">
+
+<header>
+<h2>HR360 | IE MANAGEMENT</h2>
+<div>
+<span id="userName"></span>
+<button onclick="logout()">Logout</button>
+</div>
+</header>
+
+<div class="layout">
+
+<nav>
+<button class="active" onclick="openPage('dashboard',this)">Dashboard</button>
+<button onclick="openPage('attendance',this)">Attendance / Finger</button>
+<button onclick="openPage('employees',this)">Employees</button>
+<button onclick="openPage('leave',this)">Leave Application</button>
+<button onclick="openPage('iom',this)">IOM Application</button>
+<button onclick="openPage('payroll',this)">Payroll</button>
+<button onclick="openPage('performance',this)">Performance</button>
+<button onclick="openPage('production',this)">IE Production</button>
+<button onclick="openPage('approval',this)">Approval Center</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+<h2>Factory Dashboard</h2>
+
+<div class="cards">
+<div class="card">
+<small>Total Employees</small>
+<strong id="totalEmployees">0</strong>
+</div>
+<div class="card">
+<small>Present Today</small>
+<strong id="present">0</strong>
+</div>
+<div class="card">
+<small>Pending Requests</small>
+<strong id="pending">0</strong>
+</div>
+<div class="card">
+<small>Today's Production</small>
+<strong id="productionTotal">0</strong>
+</div>
+</div>
+
+<div class="panel">
+<h3>Today's Attendance Summary</h3>
+<p id="attendanceSummary">No attendance</p>
+</div>
+
+<div class="panel">
+<h3>System Overview</h3>
+<p id="systemSummary"></p>
+</div>
+</section>
+
+<!-- ATTENDANCE -->
+<section id="attendance" class="page">
+<h2>Attendance & Finger Punch</h2>
+
+<div class="notice">
+এটি ডেমো Attendance System। এখানে Punch In/Out দিলে নমুনা রেকর্ড তৈরি হবে। প্রকৃত ফিঙ্গারপ্রিন্ট মেশিনের তথ্য পেতে অনুমোদিত HRIS/API সংযোগ প্রয়োজন।
+</div>
+
+<div class="panel">
+<h3>My Attendance</h3>
+<p id="myPunch">No punch today</p>
+<button onclick="finger('IN')">Punch In</button>
+<button onclick="finger('OUT')">Punch Out</button>
+</div>
+
+<div class="panel">
+<h3>Attendance Records</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Employee</th>
+<th>In Time</th>
+<th>Out Time</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="attendanceTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- EMPLOYEES -->
+<section id="employees" class="page">
+<h2>Employee Management</h2>
+
+<div class="panel">
+<h3>Add Employee</h3>
+<div class="form-grid">
+<div class="field">
+<label>Employee ID</label>
+<input id="empId">
+</div>
+<div class="field">
+<label>Full Name</label>
+<input id="empName">
+</div>
+<div class="field">
+<label>Department</label>
+<input id="empDept">
+</div>
+<div class="field">
+<label>Designation</label>
+<input id="empDesignation">
+</div>
+<div class="field">
+<label>Mobile</label>
+<input id="empMobile">
+</div>
+<div class="field">
+<label>Joining Date</label>
+<input type="date" id="empDate">
+</div>
+</div>
+<button onclick="addEmployee()">Save Employee</button>
+</div>
+
+<div class="panel table-wrap">
+<table>
+<thead>
+<tr>
+<th>ID</th><th>Name</th><th>Department</th>
+<th>Designation</th><th>Mobile</th><th>Joining</th>
+</tr>
+</thead>
+<tbody id="employeeTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- LEAVE -->
+<section id="leave" class="page">
+<h2>Leave Application</h2>
+
+<div class="panel">
+<div class="form-grid">
+<div class="field">
+<label>Leave Type</label>
+<select id="leaveType">
+<option>Casual Leave</option>
+<option>Sick Leave</option>
+<option>Earned Leave</option>
+</select>
+</div>
+<div class="field">
+<label>From Date</label>
+<input type="date" id="leaveFrom">
+</div>
+<div class="field">
+<label>To Date</label>
+<input type="date" id="leaveTo">
+</div>
+<div class="field">
+<label>Reason</label>
+<input id="leaveReason">
+</div>
+</div>
+<button onclick="applyLeave()">Submit Leave</button>
+</div>
+
+<div class="panel table-wrap">
+<table>
+<thead>
+<tr><th>Employee</th><th>Type</th><th>Date</th><th>Reason</th><th>Status</th></tr>
+</thead>
+<tbody id="leaveTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- IOM -->
+<section id="iom" class="page">
+<h2>IOM Application</h2>
+<div class="panel">
+<div class="field">
+<label>Application Type</label>
+<select id="iomType">
+<option>Department Change</option>
+<option>Shift Change</option>
+<option>Accommodation</option>
+<option>Other</option>
+</select>
+</div>
+<div class="field">
+<label>Application Details</label>
+<textarea id="iomDetails"></textarea>
+</div>
+<button onclick="applyIOM()">Submit Application</button>
+</div>
+<div class="panel table-wrap">
+<table>
+<thead>
+<tr><th>Applicant</th><th>Type</th><th>Details</th><th>Status</th></tr>
+</thead>
+<tbody id="iomTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- PAYROLL -->
+<section id="payroll" class="page">
+<h2>Payroll Management</h2>
+<div class="panel">
+<div class="form-grid">
+<div class="field">
+<label>Employee Name</label>
+<input id="payName">
+</div>
+<div class="field">
+<label>Month</label>
+<input type="month" id="payMonth">
+</div>
+<div class="field">
+<label>Basic Salary</label>
+<input type="number" id="basic">
+</div>
+<div class="field">
+<label>Allowance</label>
+<input type="number" id="allowance" value="0">
+</div>
+<div class="field">
+<label>Deduction</label>
+<input type="number" id="deduction" value="0">
+</div>
+</div>
+<button onclick="savePayroll()">Save Payroll</button>
+</div>
+<div class="panel table-wrap">
+<table>
+<thead>
+<tr><th>Name</th><th>Month</th><th>Basic</th><th>Allowance</th><th>Deduction</th><th>Net Salary</th></tr>
+</thead>
+<tbody id="payTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- PERFORMANCE -->
+<section id="performance" class="page">
+<h2>Performance Management</h2>
+<div class="panel">
+<div class="form-grid">
+<div class="field">
+<label>Employee Name</label>
+<input id="performanceName">
+</div>
+<div class="field">
+<label>Month</label>
+<input type="month" id="performanceMonth">
+</div>
+<div class="field">
+<label>Score (0-100)</label>
+<input type="number" id="performanceScore" min="0" max="100">
+</div>
+<div class="field">
+<label>Remarks</label>
+<input id="performanceRemark">
+</div>
+</div>
+<button onclick="savePerformance()">Save Performance</button>
+</div>
+<div class="panel table-wrap">
+<table>
+<thead>
+<tr><th>Name</th><th>Month</th><th>Score</th><th>Remarks</th></tr>
+</thead>
+<tbody id="performanceTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- IE PRODUCTION -->
+<section id="production" class="page">
+<h2>IE Hourly Production Report</h2>
+
+<div class="panel">
+<div class="form-grid">
+<div class="field">
+<label>Date</label>
+<input type="date" id="prodDate">
+</div>
+<div class="field">
+<label>Line / Section</label>
+<input id="prodLine" placeholder="Bag Line 01">
+</div>
+<div class="field">
+<label>Article</label>
+<input id="prodArticle">
+</div>
+<div class="field">
+<label>Hour Slot</label>
+<select id="prodHour">
+<option>08:00 - 09:00</option>
+<option>09:00 - 10:00</option>
+<option>10:00 - 11:00</option>
+<option>11:00 - 12:00</option>
+<option>12:00 - 13:00</option>
+<option>13:00 - 14:00</option>
+<option>14:00 - 15:00</option>
+<option>15:00 - 16:00</option>
+<option>16:00 - 17:00</option>
+<option>17:00 - 18:00</option>
+<option>18:00 - 19:00</option>
+<option>19:00 - 20:00</option>
+</select>
+</div>
+<div class="field">
+<label>Hourly Target</label>
+<input type="number" id="prodTarget">
+</div>
+<div class="field">
+<label>Actual Production</label>
+<input type="number" id="prodActual">
+</div>
+<div class="field">
+<label>Manpower</label>
+<input type="number" id="prodManpower">
+</div>
+<div class="field">
+<label>Supervisor</label>
+<input id="prodSupervisor">
+</div>
+</div>
+<button onclick="saveProduction()">Save Production</button>
+</div>
+
+<div class="panel table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th><th>Line</th><th>Hour</th>
+<th>Target</th><th>Actual</th><th>Difference</th><th>Efficiency</th>
+</tr>
+</thead>
+<tbody id="productionTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- APPROVAL -->
+<section id="approval" class="page">
+<h2>Approval Center</h2>
+<div class="notice">ডেমোতে Admin আবেদন Approve বা Reject করতে পারবেন।</div>
+<div class="panel table-wrap">
+<table>
+<thead>
+<tr><th>Type</th><th>Employee</th><th>Details</th><th>Status</th><th>Action</th></tr>
+</thead>
+<tbody id="approvalTable"></tbody>
+</table>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+
+<script>
+// DATABASE: Browser Local Storage (Demo only)
+const getData = key =>
+JSON.parse(localStorage.getItem("hr360_"+key)||"[]");
+
+const saveData = (key,data) =>
+localStorage.setItem("hr360_"+key,JSON.stringify(data));
+
+let employees=getData("employees");
+let attendance=getData("attendance");
+let leaves=getData("leaves");
+let ioms=getData("ioms");
+let payroll=getData("payroll");
+let performances=getData("performances");
+let productions=getData("productions");
+
+let currentUser=null;
+
+const $=id=>document.getElementById(id);
+
+const today=()=>new Date().toLocaleDateString("en-CA");
+
+function safe(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+// LOGIN
+function login(){
+let u=$("username").value;
+let p=$("password").value;
+
+if(u==="admin" && p==="1234"){
+currentUser="Factory Admin";
+$("loginPage").classList.add("hidden");
+$("application").classList.remove("hidden");
+$("userName").innerText=currentUser;
+init();
+}else{
+$("loginError").innerText="Wrong username or password";
+}
+}
+
+function logout(){
+location.reload();
+}
+
+// NAVIGATION
+function openPage(id,btn){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+$(id).classList.add("active");
+
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+btn.classList.add("active");
+
+renderAll();
+}
+
+function init(){
+$("prodDate").value=today();
+renderAll();
+}
+
+function renderAll(){
+dashboard();
+renderAttendance();
+renderEmployees();
+renderLeaves();
+renderIOM();
+renderPayroll();
+renderPerformance();
+renderProduction();
+renderApproval();
+}
+
+// DASHBOARD
+function dashboard(){
+let present=attendance.filter(x=>x.date===today()&&x.in).length;
+let pending=leaves.concat(ioms).filter(x=>x.status==="Pending").length;
+let qty=productions.filter(x=>x.date===today()).reduce((s,x)=>s+x.actual,0);
+
+$("totalEmployees").innerText=employees.length;
+$("present").innerText=present;
+$("pending").innerText=pending;
+$("productionTotal").innerText=qty;
+
+$("attendanceSummary").innerText=present+" employee(s) have demo In punch today.";
+$("systemSummary").innerText=
+employees.length+" employees | "+
+attendance.length+" attendance records | "+
+productions.length+" production records";
+}
+
+// ATTENDANCE
+function finger(type){
+let date=today();
+let record=attendance.find(x=>x.date===date&&x.name===currentUser);
+
+if(!record){
+record={date,name:currentUser,in:"",out:""};
+attendance.push(record);
+}
+
+if(type==="IN"){
+if(record.in)return alert("Punch In already recorded");
+record.in=new Date().toLocaleTimeString();
+}else{
+if(!record.in)return alert("Punch In first");
+if(record.out)return alert("Punch Out already recorded");
+record.out=new Date().toLocaleTimeString();
+}
+
+saveData("attendance",attendance);
+renderAll();
+}
+
+function renderAttendance(){
+let rows=attendance.map(x=>`
+<tr>
+<td>${safe(x.date)}</td>
+<td>${safe(x.name)}</td>
+<td>${safe(x.in||"Missing")}</td>
+<td>${safe(x.out||"Missing")}</td>
+<td>${x.in&&x.out?"Complete":"Incomplete"}</td>
+</tr>`).join("");
+
+$("attendanceTable").innerHTML=rows||"<tr><td colspan='5'>No records</td></tr>";
+
+let mine=attendance.find(x=>x.date===today()&&x.name===currentUser);
+$("myPunch").innerText=mine?
+"In: "+(mine.in||"Missing")+" | Out: "+(mine.out||"Missing"):
+"No punch today";
+}
+
+// EMPLOYEES
+function addEmployee(){
+let id=$("empId").value.trim();
+let name=$("empName").value.trim();
+
+if(!id||!name)return alert("Employee ID and Name required");
+
+employees.push({
+id,name,
+dept:$("empDept").value,
+designation:$("empDesignation").value,
+mobile:$("empMobile").value,
+date:$("empDate").value
+});
+
+saveData("employees",employees);
+renderAll();
+alert("Employee saved");
+}
+
+function renderEmployees(){
+$("employeeTable").innerHTML=employees.map(x=>`
+<tr>
+<td>${safe(x.id)}</td>
+<td>${safe(x.name)}</td>
+<td>${safe(x.dept)}</td>
+<td>${safe(x.designation)}</td>
+<td>${safe(x.mobile)}</td>
+<td>${safe(x.date)}</td>
+</tr>`).join("")||"<tr><td colspan='6'>No employees</td></tr>";
+}
+
+// LEAVE APPLICATION
+function applyLeave(){
+if(!$("leaveFrom").value||!$("leaveTo").value)
+return alert("Select leave dates");
+
+leaves.push({
+name:currentUser,
+type:$("leaveType").value,
+from:$("leaveFrom").value,
+to:$("leaveTo").value,
+reason:$("leaveReason").value,
+status:"Pending"
+});
+
+saveData("leaves",leaves);
+renderAll();
+alert("Leave application submitted");
+}
+
+function renderLeaves(){
+$("leaveTable").innerHTML=leaves.map(x=>`
+<tr>
+<td>${safe(x.name)}</td>
+<td>${safe(x.type)}</td>
+<td>${safe(x.from)} - ${safe(x.to)}</td>
+<td>${safe(x.reason)}</td>
+<td>${safe(x.status)}</td>
+</tr>`).join("")||"<tr><td colspan='5'>No applications</td></tr>";
+}
+
+// IOM
+function applyIOM(){
+let details=$("iomDetails").value.trim();
+if(!details)return alert("Enter application details");
+
+ioms.push({
+name:currentUser,
+type:$("iomType").value,
+details,
+status:"Pending"
+});
+
+saveData("ioms",ioms);
+renderAll();
+alert("IOM submitted");
+}
+
+function renderIOM(){
+$("iomTable").innerHTML=ioms.map(x=>`
+<tr>
+<td>${safe(x.name)}</td>
+<td>${safe(x.type)}</td>
+<td>${safe(x.details)}</td>
+<td>${safe(x.status)}</td>
+</tr>`).join("")||"<tr><td colspan='4'>No IOM requests</td></tr>";
+}
+
+// PAYROLL
+function savePayroll(){
+let name=$("payName").value.trim();
+let month=$("payMonth").value;
+let basic=Number($("basic").value);
+let allowance=Number($("allowance").value||0);
+let deduction=Number($("deduction").value||0);
+
+if(!name||!month||$("basic").value==="")
+return alert("Fill required fields");
+
+payroll.push({
+name,month,basic,allowance,deduction,
+net:basic+allowance-deduction
+});
+
+saveData("payroll",payroll);
+renderAll();
+alert("Payroll saved");
+}
+
+function renderPayroll(){
+$("payTable").innerHTML=payroll.map(x=>`
+<tr>
+<td>${safe(x.name)}</td>
+<td>${safe(x.month)}</td>
+<td>${x.basic}</td>
+<td>${x.allowance}</td>
+<td>${x.deduction}</td>
+<td class="good">${x.net}</td>
+</tr>`).join("")||"<tr><td colspan='6'>No payroll records</td></tr>";
+}
+
+// PERFORMANCE
+function savePerformance(){
+let name=$("performanceName").value.trim();
+let month=$("performanceMonth").value;
+let score=Number($("performanceScore").value);
+
+if(!name||!month||$("performanceScore").value===""||score<0||score>100)
+return alert("Enter valid performance data");
+
+performances.push({
+name,month,score,
+remark:$("performanceRemark").value
+});
+
+saveData("performances",performances);
+renderAll();
+alert("Performance saved");
+}
+
+function renderPerformance(){
+$("performanceTable").innerHTML=performances.map(x=>`
+<tr>
+<td>${safe(x.name)}</td>
+<td>${safe(x.month)}</td>
+<td>${x.score}%</td>
+<td>${safe(x.remark)}</td>
+</tr>`).join("")||"<tr><td colspan='4'>No records</td></tr>";
+}
+
+// IE PRODUCTION
+function saveProduction(){
+let date=$("prodDate").value;
+let line=$("prodLine").value.trim();
+let target=Number($("prodTarget").value);
+let actual=Number($("prodActual").value);
+
+if(!date||!line||$("prodTarget").value===""||$("prodActual").value===""||target<0||actual<0)
+return alert("Enter date, line, target and actual");
+
+productions.push({
+date,line,
+article:$("prodArticle").value,
+hour:$("prodHour").value,
+target,actual,
+manpower:Number($("prodManpower").value||0),
+supervisor:$("prodSupervisor").value
+});
+
+saveData("productions",productions);
+renderAll();
+alert("Production saved");
+}
+
+function renderProduction(){
+$("productionTable").innerHTML=productions.map(x=>`
+<tr>
+<td>${safe(x.date)}</td>
+<td>${safe(x.line)}</td>
+<td>${safe(x.hour)}</td>
+<td>${x.target}</td>
+<td>${x.actual}</td>
+<td class="${x.actual-x.target<0?'bad':'good'}">${x.actual-x.target}</td>
+<td>${x.target?Math.round(x.actual/x.target*100):0}%</td>
+</tr>`).join("")||"<tr><td colspan='7'>No production records</td></tr>";
+}
+
+// APPROVAL
+function renderApproval(){
+let all=[
+...leaves.map((x,i)=>({...x,kind:"Leave",index:i})),
+...ioms.map((x,i)=>({...x,kind:"IOM",index:i}))
+];
+
+$("approvalTable").innerHTML=all.map(x=>`
+<tr>
+<td>${x.kind}</td>
+<td>${safe(x.name)}</td>
+<td>${safe(x.type)} ${safe(x.reason||x.details||"")}</td>
+<td>${safe(x.status)}</td>
+<td>${x.status==="Pending"?
+`<button onclick="decide('${x.kind}',${x.index},'Approved')">Approve</button>
+<button class="danger" onclick="decide('${x.kind}',${x.index},'Rejected')">Reject</button>`:"—"}
+</td>
+</tr>`).join("")||"<tr><td colspan='5'>No requests</td></tr>";
+}
